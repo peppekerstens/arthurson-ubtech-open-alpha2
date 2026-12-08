@@ -225,17 +225,26 @@ public final class DirectChestController {
     }
 
     /**
-     * 舵機韌體升級資料頁 (cmd 17, payload [id][0x01][seqHi][seqLo][64B])。
+     * 舵機韌體升級資料頁 (cmd 17, payload [id][flag][seqHi][seqLo][64B])。
+     * flag：普通頁 0x01，最後一頁 0x02——胸板 V142 (handler 0x080126DA)／V352
+     * (0x0801642A) 只在最後一頁 0x02 先開 servo bus 相位；全 0x01 時頁永遠唔落
+     * bus，上行 134 永遠唔嚟（alpha2-brain#220）。
      * 64B 頁對應舵機 bootloader 嘅 64-byte flash 頁（112 頁＝7168B app 區，
      * 白牌 mega8 反彙編實證）；bank 1＝寫頁（2 保留，見 ServoUpgrade）。
      * data 不足 64B 時調用方先補零（doc 話補零至 68 byte）。
      */
     public boolean updateMotorPage(byte servoId, int seq, byte[] data64) {
+        return updateMotorPage(servoId, seq, data64, false);
+    }
+
+    /** updateMotorPage with the last-page flag (alpha2-brain#220):
+     *  payload byte 1 = 0x02 when lastPage, 0x01 otherwise. */
+    public boolean updateMotorPage(byte servoId, int seq, byte[] data64, boolean lastPage) {
         if (servoId < 1 || servoId > 22) return false;
         if (data64 == null || data64.length > 64 || seq < 0 || seq > 0xFFFF) return false;
         byte[] p = new byte[68];
         p[0] = servoId;
-        p[1] = 0x01;
+        p[1] = (byte) (lastPage ? 0x02 : 0x01);
         p[2] = (byte) ((seq >> 8) & 0xFF);
         p[3] = (byte) (seq & 0xFF);
         System.arraycopy(data64, 0, p, 4, data64.length);

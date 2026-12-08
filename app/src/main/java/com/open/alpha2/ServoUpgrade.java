@@ -224,9 +224,12 @@ public final class ServoUpgrade {
                 if (Thread.currentThread().isInterrupted()) throw new Exception("interrupted");
                 byte[] pageData = java.util.Arrays.copyOfRange(fileBytes, page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
                 boolean pageOk = false;
+                // alpha2-brain#220: flag 0x01 普通頁、0x02 最後一頁（胸板只在最後
+                // 0x02 先開 servo bus 相位，全 0x01 時升級永遠唔行）。
+                boolean lastPage = page == TOTAL_PAGES - 1;
                 for (int retry = 0; retry < 3; retry++) {
                     boolean s = HardwareDirectManager.get(appContext).chest()
-                            .updateMotorPage((byte) servoId, page, pageData);
+                            .updateMotorPage((byte) servoId, page, pageData, lastPage);
                     if (!s) { Thread.sleep(300); continue; }
                     if (waitForServoAck(17, 2000)) { pageOk = true; break; }
                     Log.w(TAG, "servo page " + page + " retry " + retry);
