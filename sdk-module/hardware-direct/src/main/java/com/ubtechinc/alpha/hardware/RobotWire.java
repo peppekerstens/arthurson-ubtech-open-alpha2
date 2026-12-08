@@ -57,7 +57,9 @@ public final class RobotWire {
     public static final byte CHEST_CMD_READ_MOTOR_HARDWARE = 33;
     /** 舵機韌體升級開始/cmd16（DirectChestController.startMotorUpdate，payload [id][len BE32]，推斷見 ServoUpgrade）。 */
     public static final byte CHEST_CMD_UPGRADE_MOTOR_START = 16;
-    /** 舵機韌體升級資料頁/cmd17（DirectChestController.updateMotorPage，payload [id][0x01][seqHi][seqLo][64B]）。 */
+    /** 舵機韌體升級資料頁/cmd17（DirectChestController.updateMotorPage，
+     *  payload [id][flag][seqHi][seqLo][64B]；flag 普通頁 0x01、最後一頁 0x02，
+     *  胸板只喺最後 0x02 開 servo bus 相位，alpha2-brain#220）。 */
     public static final byte CHEST_CMD_UPGRADE_MOTOR_PAGE = 17;
     /** 舵機韌體升級結果上行碼 134 [status][id]（status 0 = 成功）。 */
     public static final int CHEST_EVENT_MOTOR_UPGRADE = 134;
